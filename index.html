@@ -202,6 +202,7 @@ details.parent .small{color:var(--ink2);font-size:.88rem}
 .recog .rl{display:block;font-size:.88rem;color:var(--ink2);margin-bottom:4px}
 .rstat{font-size:.88rem;color:var(--accent);font-weight:700}
 .numrow input{width:6.5em}
+.ansbtns{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
 .numrow.big input{width:7.5em;min-height:84px;font-size:2.4rem;padding:6px 18px}
 @media (min-width:860px) and (orientation:landscape){
   .quiz{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:24px;align-items:start}
@@ -990,7 +991,7 @@ function quizHtml(){
     const pad=hwOK?`<div class="apad${S.ans.strokes.length?' has':''}"><canvas id="apad"></canvas><span class="aph">ここに答えを書いてね</span></div>`:'';
     area=`${pad}
     <div class="recog"><label class="rl" for="ans">${hwOK?'よみとった答え(まちがっていたら直してね)':'こたえ(Apple Pencilで、このなかに直接書いてね)'}</label>
-    <div class="numrow${hwOK?'':' big'}"><input id="ans" type="text" inputmode="decimal" autocomplete="off" value="${esc(S.typed||'')}" ${answered?'disabled':''}><span class="unit">${q.unit}</span>${hwOK&&!answered?'<button class="tool" data-a="aclear">書きなおす</button>':''}<span class="rstat" id="rstat"></span></div>
+    <div class="numrow${hwOK?'':' big'}"><input id="ans" type="text" inputmode="decimal" autocomplete="off" value="${esc(S.typed||'')}" ${answered?'disabled':''}><span class="unit">${q.unit}</span><span class="rstat" id="rstat"></span></div>${answered?'':'<div class="ansbtns"><button class="tool" data-a="abs">1もじけす</button><button class="tool" data-a="aclear">こたえをけす</button></div>'}
     <p class="hint" id="hint">${answered?'':esc(S.hint||'')}</p></div>`;
   }else{
     const labs=['ア','イ','ウ','エ'];
@@ -1150,7 +1151,15 @@ document.addEventListener('click',e=>{
   }
   else if(a==='undo'){if(PADS.scratch)PADS.scratch.undo();}
   else if(a==='clear'){if(PADS.scratch)PADS.scratch.clear();}
-  else if(a==='aclear'){if(PADS.ans)PADS.ans.clear();}
+  else if(a==='aclear'){
+    if(rCtl){rCtl.abort();rCtl=null;}clearTimeout(rTimer);
+    if(PADS.ans)PADS.ans.clear();
+    S.manual=false;S.inkDirty=false;setAnsValue('');setHint('');setStat('');
+  }
+  else if(a==='abs'){
+    const el=document.getElementById('ans');
+    if(el){setAnsValue(el.value.slice(0,-1));S.manual=true;S.inkDirty=false;}
+  }
   else if(a==='reset1'){confirmReset=true;render();}
   else if(a==='resetno'){confirmReset=false;render();}
   else if(a==='reset2'){progress={};save();confirmReset=false;render();}
