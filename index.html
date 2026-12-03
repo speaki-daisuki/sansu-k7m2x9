@@ -1294,6 +1294,13 @@ if(window.matchMedia){
 })();
 
 render();
+
+/* offline support (only when served from a normal https site that has sw.js next to index.html) */
+try{
+  if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
+    window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});
+  }
+}catch(e){}
 })();
 </script>
 </body>
